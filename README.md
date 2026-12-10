@@ -1,10 +1,15 @@
-﻿# Vigil — Operational Memory Pilot (Windows 10/11)
+﻿# Vigil — Operational Memory for AI Coding Agents (Pilot)
 
-**Vigil** is a local-first operational memory and verification layer for AI coding agents (**Claude Code, Antigravity, Cursor, Windsurf, and VS Code**).
+**Stop your coding agent from repeating failed fixes, overwriting your uncommitted edits, or thrashing on the same file.**
 
-Vigil observes real file mutations and terminal exit codes at the OS level and delivers a compact `<200`-token `<vigil_brief>` before your coding agent acts—preventing repeated failed fixes, stale-file overwrites, and cross-session "agent amnesia."
+Vigil runs quietly on Windows (127.0.0.1:7422), observes real file edits and terminal exit codes at the OS level, and hands your agent (**Claude Code, Antigravity, Cursor, Windsurf, or VS Code**) a compact **<200-token operational brief** right before it acts.
 
-* **100% Local-First:** Telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. No source code, `.env` values, or file contents are ever uploaded.
-* **No Python Environment Required:** Distributed as a standalone Windows binary + VS Code extension.
+* **2-Minute Setup:** Standalone `vigil-backend.exe` + VS Code extension (no Python setup or source code needed).
+* **100% Local-First:** All telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. Zero source code or `.env` values leave your machine.
 
-👉 **Get started in 2 minutes:** Read **[PILOT_QUICKSTART.md](./PILOT_QUICKSTART.md)** and download the latest binaries from **[Releases](https://github.com/gbhide1993/vigil-pilot/releases)**.
+---
+
+### Start Here
+1. **[2-Minute Setup (PILOT_QUICKSTART.md)](./PILOT_QUICKSTART.md)** — Download `v0.1.0-pilot`, run `--onboard`, and scope your repo.
+2. **[Easy User Guide (USER_GUIDE.md)](./USER_GUIDE.md)** — See what Vigil shows your agent, what each warning means, and how to verify it in 10 seconds.
+3. **[Download Binaries (0.1.0-pilot)](https://github.com/gbhide1993/vigil-pilot/releases/latest)** — Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.27.vsix`.
