@@ -1,0 +1,29 @@
+﻿Vigil Pilot Evaluation License
+Copyright (c) 2026 Girish Bhide. All rights reserved.
+
+1. Grant of Evaluation License
+Subject to your compliance with these terms, Girish Bhide ("Licensor") grants you a
+limited, non-exclusive, non-transferable, revocable license to download, install, and
+execute the Vigil compiled binaries (vigil-backend.exe and vigil-ai-monitor-*.vsix)
+solely on your own workstation for internal evaluation during the Vigil Pilot program.
+
+2. Restrictions
+You may not:
+(a) redistribute, sell, sublicense, rent, lease, or host the binaries for third parties;
+(b) reverse engineer, decompile, disassemble, or attempt to derive source code from
+    the compiled binaries, except to the extent expressly permitted by applicable law;
+(c) remove or alter any proprietary notices or legends.
+
+3. Documentation & Issue Templates
+The Markdown documentation (README.md, PILOT_QUICKSTART.md) and GitHub issue templates
+in this repository may be viewed and copied solely for participating in the Vigil Pilot.
+
+4. Ownership & Feedback
+Licensor retains all right, title, and interest in and to Vigil and all intellectual
+property rights therein. Any feedback or anonymized pilot reports you voluntarily
+submit may be used to improve Vigil without obligation.
+
+5. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT.
