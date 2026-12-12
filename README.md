@@ -1,59 +1,40 @@
-﻿# Vigil — Operational Memory for AI Coding Agents (Pilot)
+﻿# Vigil: Operational Memory for AI Coding Agents (Windows Pilot)
 
-**Stop your coding agent from repeating failed fixes, overwriting your uncommitted edits, or thrashing on the same file.**
+**Stop your coding agent from repeating failed fixes, overwriting uncommitted edits, or thrashing on the same file.**
 
-Vigil runs quietly on Windows (`127.0.0.1:7422`), observes real file edits and terminal exit codes at the OS level, and hands your agent (**Claude Code, Antigravity, Cursor, Windsurf, or VS Code**) a compact **<200-token operational brief** right before it acts.
+Vigil runs locally on Windows (`127.0.0.1:7422`), observes real file edits and terminal exit codes at the OS level, and hands your agent (**Claude Code, Antigravity, Cursor, Windsurf, or VS Code**) a compact `<200`-token `<vigil_brief>` before it edits.
 
----
-
-## Quick Start (2 Minutes)
-
-1. **Download:** Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.27.vsix` from **[Releases (0.1.0-pilot)](https://github.com/gbhide1993/vigil-pilot/releases/latest)**.
-2. **Connect Agents:** Run `.\vigil-backend.exe --onboard` (auto-detects Claude Code, Antigravity, Cursor, and Windsurf with `.bak` backups).
-3. **Start & Scope:** Run `.\vigil-backend.exe` (or install the `.vsix` in VS Code—it auto-starts and scopes your workspace).
-
-*(Full step-by-step instructions: **[PILOT_QUICKSTART.md](./PILOT_QUICKSTART.md)**)*
+* **100% Local-First:** Telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. Zero source code or `.env` values leave your machine.
+* **No Python Required:** Standalone Windows binary + VS Code extension.
 
 ---
 
-## Visual Cheat Sheet: What Your Agent Sees
+## Try It With Zero Risk (Before Touching Your Real Repo)
 
-Before your coding agent edits files or runs commands, Vigil injects a compact `<vigil_brief>` like this:
+### Option 1: 10-Second Read-Only Repo Check (Zero `.exe`, Zero Installs)
+Run this plain-text git command inside any local repository to see which files thrashed 3+ times in the last 7 days:
 
-    <vigil_brief>
-    EXT_EDITS: src/auth/session.py (modified 4m ago outside this agent session)
-    FAILED_CMDS: pytest tests/test_auth.py -> exit 1 (2m ago)
-    THRASH: src/api/routes.py edited 4x in 25m without a passing test run
-    CO_CHANGES: tests/test_session.py (co-edited in 80% of recent commits)
-    </vigil_brief>
+```powershell
+git log --since="7 days ago" --name-only --pretty=format:"" |
+  Where-Object { $_ -ne "" } |
+  Group-Object |
+  Where-Object { $_.Count -ge 3 } |
+  Sort-Object Count -Descending |
+  Select-Object -First 8 @{N="Edits_7d";E={$_.Count}}, @{N="File";E={$_.Name}}
+```
 
-| Signal | What It Means in Plain English | How It Saves You Rework |
-| :--- | :--- | :--- |
-| **`EXT_EDITS`** | File changed outside this agent session (IDE save, parallel terminal, `git pull`) | Stops your agent from blindly overwriting your uncommitted work |
-| **`FAILED_CMDS`** | Recent test, build, or lint command exited non-zero (auto-clears on `exit 0`) | Prevents the next session from retrying the exact same broken fix |
-| **`THRASH`** | File rewritten 3+ times without a green test/build pass | Nudges the agent to pause and inspect root cause instead of looping |
-| **`CO_CHANGES`** | Files/tests historically edited together (seeded from last 50 git commits) | Reminds the agent which companion tests or configs to update |
+### Option 2: 90-Second Isolated Sandbox Demo (Never Touches Your Real Code or Configs)
+Download `vigil-backend.exe` from [Releases](https://github.com/gbhide1993/vigil-pilot/releases/latest), start it in one terminal, and run [`try-vigil-sandbox.ps1`](./try-vigil-sandbox.ps1) in a second terminal:
 
----
+```powershell
+.\try-vigil-sandbox.ps1
+```
 
-## Verify Vigil in 10 Seconds
-
-* **VS Code Sidebar:** Open the **Vigil Operational Memory** panel in the left Activity Bar.
-* **PowerShell Check:** Run `Invoke-RestMethod "http://127.0.0.1:7422/mcp/brief?repo_root=C:/path/to/your/project"`
-* **Ask Your Agent:** *"Check the Vigil operational brief for this repo before editing."*
+This creates a throwaway folder at `C:\Users\Public\agent-sandbox-demo`, simulates 3 external edits plus a failing test run, and prints the live `<vigil_brief>` right in your terminal without touching your real repos or MCP configs.
 
 ---
 
-## Privacy & Safety at a Glance
-
-| Captured Locally (`%LOCALAPPDATA%\V-LAW`) | Never Captured or Uploaded |
-| :--- | :--- |
-| Scoped file paths, timestamps, operation type | Source code or file contents |
-| Command exit codes (`0` vs non-zero) | `.env` files, API keys, or secrets |
-| Aggregate counts for `--pilot-report` | Cloud telemetry (100% local SQLite) |
-
----
-
-## Day-3 Pilot Scorecard (60 Seconds)
-
-After 3 days of normal coding, run `.\vigil-backend.exe --pilot-report` and paste the anonymized JSON (zero paths or code) into a **[Day-3 Pilot Report Issue](https://github.com/gbhide1993/vigil-pilot/issues/new?template=pilot-report.md)**.
+## Ready for the 3-Day Pilot?
+1. **[2-Minute Setup (`PILOT_QUICKSTART.md`)](./PILOT_QUICKSTART.md):** Download `v0.1.0-pilot`, run `.\vigil-backend.exe --onboard`, and scope one repo.
+2. **[Easy User Guide (`USER_GUIDE.md`)](./USER_GUIDE.md):** See what `EXT_EDITS`, `FAILED_CMDS`, `THRASH`, and `CO_CHANGES` look like day-to-day.
+3. **[Download Binaries (`v0.1.0-pilot`)](https://github.com/gbhide1993/vigil-pilot/releases/latest):** Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.27.vsix`.
