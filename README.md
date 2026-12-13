@@ -37,4 +37,5 @@ This creates a throwaway folder at `C:\Users\Public\agent-sandbox-demo`, simulat
 ## Ready for the 3-Day Pilot?
 1. **[2-Minute Setup (`PILOT_QUICKSTART.md`)](./PILOT_QUICKSTART.md):** Download `v0.1.0-pilot`, run `.\vigil-backend.exe --onboard`, and scope one repo.
 2. **[Easy User Guide (`USER_GUIDE.md`)](./USER_GUIDE.md):** See what `EXT_EDITS`, `FAILED_CMDS`, `THRASH`, and `CO_CHANGES` look like day-to-day.
-3. **[Download Binaries (`v0.1.0-pilot`)](https://github.com/gbhide1993/vigil-pilot/releases/latest):** Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.27.vsix`.
+3. **[Download Binaries (`v0.1.0-pilot`)](https://github.com/gbhide1993/vigil-pilot/releases/latest):** Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.29.vsix`.
+

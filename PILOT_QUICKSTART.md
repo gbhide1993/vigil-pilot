@@ -9,8 +9,8 @@ Setup takes **~2 minutes** and requires no Python installation or source code ch
 
 1. Open **[Vigil Pilot Releases](https://github.com/gbhide1993/vigil-pilot/releases/latest)**.
 2. Download **`vigil-backend.exe`** into a folder on your machine (for example, `C:\Tools\Vigil\vigil-backend.exe`).
-3. *(Optional, for VS Code users)* Download **`vigil-ai-monitor-0.2.27.vsix`** and install it in VS Code:
-   - Run: `code --install-extension vigil-ai-monitor-0.2.27.vsix`
+3. *(Optional, for VS Code users)* Download **`vigil-ai-monitor-0.2.29.vsix`** and install it in VS Code:
+   - Run: `code --install-extension vigil-ai-monitor-0.2.29.vsix`
 
 ---
 
@@ -74,3 +74,4 @@ After 3 days, generate your anonymized pilot scorecard:
 * **Port `7422` already in use (`WinError 10048`):** Vigil is already running (for example, auto-started by the VS Code extension).
 * **Restore original agent configs:** Replace the MCP config with its `.bak` backup file created during `--onboard`.
 * **Remove local telemetry:** Delete `%LOCALAPPDATA%\V-LAW`.
+
