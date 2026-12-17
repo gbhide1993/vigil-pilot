@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "vigil": {
+      "serverUrl": "http://127.0.0.1:7422/mcp"
+    }
+  }
+}

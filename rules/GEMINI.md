@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Query Vigil local MCP brief (127.0.0.1:7422) before multi-file edits or retrying failed commands on Windows."
+---
+
 # Vigil Local Operational Memory (Windows)
 
 Vigil (by Vvault Technologies, `vvault.vigil-ai-monitor`) exposes independently observed local workstation state over MCP at `http://127.0.0.1:7422/mcp`.

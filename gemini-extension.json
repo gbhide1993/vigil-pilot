@@ -1,12 +1,12 @@
 {
-  "name": "vigil-ai-monitor",
-  "version": "0.2.34",
-  "description": "Local-first Windows operational memory for AI coding agents. Goes beyond Git history by observing live, uncommitted OS-level file edits, out-of-band IDE saves, non-zero command exit codes, and edit-thrash loops across Claude Code, Cursor, Antigravity, and terminals, injecting a deterministic under-200-token brief before the agent acts.",
-  "contextFileName": "GEMINI.md",
-  "mcpServers": {
-    "vigil": {
-      "httpUrl": "http://127.0.0.1:7422/mcp",
-      "timeout": 10000
-    }
-  }
+    "name":  "vigil-ai-monitor",
+    "version":  "0.2.34",
+    "description":  "Local-first Windows operational memory for AI coding agents. Goes beyond Git history by observing live, uncommitted OS-level file edits, out-of-band IDE saves, non-zero command exit codes, and edit-thrash loops across Claude Code, Cursor, Antigravity, and terminals, injecting a deterministic under-200-token brief before the agent acts.",
+    "contextFileName":  "rules/GEMINI.md",
+    "mcpServers":  {
+                       "vigil":  {
+                                     "httpUrl":  "http://127.0.0.1:7422/mcp",
+                                     "timeout":  10000
+                                 }
+                   }
 }
