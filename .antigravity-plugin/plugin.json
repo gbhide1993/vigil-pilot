@@ -9,5 +9,9 @@
                              "Check prior attempts and failed commands on this file",
                              "Check file freshness and coverage gaps in this repo"
                          ],
-    "logo":  "assets/logo.png"
+    "logo":  "assets/logo.png",
+    "author":  {
+                   "name":  "Vvault Technologies",
+                   "url":  "https://getvvault.com"
+               }
 }
