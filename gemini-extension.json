@@ -1,6 +1,6 @@
 {
     "name":  "vigil-ai-monitor",
-    "version":  "0.2.34",
+    "version":  "0.2.35",
     "description":  "Local-first Windows operational memory for AI coding agents. Goes beyond Git history by observing live, uncommitted OS-level file edits, out-of-band IDE saves, non-zero command exit codes, and edit-thrash loops across Claude Code, Cursor, Antigravity, and terminals, injecting a deterministic under-200-token brief before the agent acts.",
     "contextFileName":  "rules/GEMINI.md",
     "mcpServers":  {
