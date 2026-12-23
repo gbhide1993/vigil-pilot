@@ -1,16 +1,21 @@
-﻿# Vigil Pilot Quickstart (3-Day Developer Trial)
+# Vigil Pilot Quickstart (3-Day Developer Trial)
 
 Welcome to the **Vigil Operational Memory** pilot!  
-Setup takes **~2 minutes** and requires no Python installation or source code checkout.
+Setup takes **~2 minutes** in **standard user space (no Administrator elevation required)** and requires no Python installation or source code checkout.
 
 ---
 
-## Step 1: Download the Pilot Release
+## Step 1: Download & Verify the Pilot Release (`v0.2.35` / Backend `0.9.5`)
 
 1. Open **[Vigil Pilot Releases](https://github.com/gbhide1993/vigil-pilot/releases/latest)**.
-2. Download **`vigil-backend.exe`** into a folder on your machine (for example, `C:\Tools\Vigil\vigil-backend.exe`).
-3. *(Optional, for VS Code users)* Download **`vigil-ai-monitor-0.2.29.vsix`** and install it in VS Code:
-   - Run: `code --install-extension vigil-ai-monitor-0.2.29.vsix`
+2. Download **`vigil-backend.exe`** (`0.9.5`) and **`vigil-backend.exe.sha256`** into a user-writable folder on your machine (for example, `$HOME\Tools\Vigil\vigil-backend.exe`).
+3. Verify the SHA256 checksum before running:
+   ```powershell
+   Get-FileHash .\vigil-backend.exe -Algorithm SHA256
+   Get-Content .\vigil-backend.exe.sha256
+   ```
+4. *(Optional, for VS Code users)* Download **`vigil-ai-monitor-0.2.35.vsix`** (`v0.2.35`) and install it in VS Code:
+   - Run: `code --install-extension vigil-ai-monitor-0.2.35.vsix`
 
 ---
 
@@ -37,7 +42,7 @@ Start the local Vigil background service (listens on `http://127.0.0.1:7422`):
 
 To scope a repository manually from a second PowerShell window:
 
-    Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/scopes" -Method Post -ContentType "application/json" -Body '{"path": "C:\\path\\to\\your\\project", "label": "my-repo"}'
+    Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/scopes" -Method Post -ContentType "application/json" -Body '{"path": "C:\\path\\to\\your\\project"}'
 
 Verify your live brief anytime:
 

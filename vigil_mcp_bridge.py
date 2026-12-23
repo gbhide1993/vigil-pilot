@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -14,26 +15,29 @@ REQUEST_TIMEOUT_SECONDS = 10
 TOOLS = [
     {
         "name": "vigil_brief",
-        "description": "Get the Vigil operational brief for a repository (POST /api/v1/brief).",
+        "description": "Get the Vigil operational brief for a repository (GET /mcp/brief).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "repo_path": {
+                "repo_root": {
                     "type": "string",
-                    "description": "Path to the target repository.",
+                    "description": "Repository/workspace root path to scope the brief.",
                 },
-                "files": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "Optional list of file paths to include in the brief.",
+                "session_id": {
+                    "type": "string",
+                    "description": "Optional current session ID to exclude its own edits.",
+                },
+                "record": {
+                    "type": "boolean",
+                    "description": "Whether to record brief delivery metrics (default true).",
                 },
             },
-            "required": ["repo_path"],
+            "required": ["repo_root"],
         },
     },
     {
         "name": "vigil_status",
-        "description": "Get local Vigil service status (GET /api/v1/status).",
+        "description": "Get local Vigil service health and watcher status (GET /api/health).",
         "inputSchema": {
             "type": "object",
             "properties": {},
@@ -41,13 +45,37 @@ TOOLS = [
     },
     {
         "name": "vigil_verify",
-        "description": "Verify a Vigil bundle or workspace state (POST /api/v1/verify).",
+        "description": (
+            "Verify workspace outcome observations for a repository (POST /mcp/verify-outcome) "
+            "or, when repo_root is omitted, verify local evidence hash chain integrity "
+            "(GET /api/evidence/chain/verify)."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "bundle_path": {
+                "repo_root": {
                     "type": "string",
-                    "description": "Optional path to a verification bundle.",
+                    "description": (
+                        "Repository root path for POST /mcp/verify-outcome. "
+                        "Omit to run GET /api/evidence/chain/verify."
+                    ),
+                },
+                "invocation_id": {
+                    "type": "string",
+                    "description": "Optional caller invocation identifier (used with repo_root).",
+                },
+                "target_paths": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional relative file paths to scope observations (used with repo_root).",
+                },
+                "since_ts": {
+                    "type": "number",
+                    "description": "Optional start Unix timestamp (used with repo_root).",
+                },
+                "until_ts": {
+                    "type": "number",
+                    "description": "Optional end Unix timestamp (used with repo_root).",
                 },
             },
         },
@@ -133,42 +161,98 @@ def call_vigil_api(method, path, body=None):
         }, True
 
 
+def _is_number(value):
+    """Return True for int/float values, excluding booleans."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def handle_tool_call(name, arguments):
     """Dispatch an MCP tools/call invocation to the corresponding Vigil endpoint."""
     args = arguments if isinstance(arguments, dict) else {}
 
     if name == "vigil_brief":
-        repo_path = args.get("repo_path")
-        if not isinstance(repo_path, str) or not repo_path.strip():
+        repo_root = args.get("repo_root")
+        if not isinstance(repo_root, str) or not repo_root.strip():
             return tool_result(
-                {"error": "Missing or invalid required argument: repo_path"},
+                {"error": "Missing or invalid required argument: repo_root"},
                 is_error=True,
             )
-        payload = {"repo_path": repo_path}
-        if "files" in args and args["files"] is not None:
-            if not isinstance(args["files"], list):
+        query = {"repo_root": repo_root}
+        if "session_id" in args and args["session_id"] is not None:
+            if not isinstance(args["session_id"], str):
                 return tool_result(
-                    {"error": "Invalid argument: files must be an array of strings"},
+                    {"error": "Invalid argument: session_id must be a string"},
                     is_error=True,
                 )
-            payload["files"] = args["files"]
-        data, is_err = call_vigil_api("POST", "/api/v1/brief", payload)
+            if args["session_id"].strip():
+                query["session_id"] = args["session_id"]
+        if "record" in args and args["record"] is not None:
+            if not isinstance(args["record"], bool):
+                return tool_result(
+                    {"error": "Invalid argument: record must be a boolean"},
+                    is_error=True,
+                )
+            query["record"] = "true" if args["record"] else "false"
+        encoded = urllib.parse.urlencode(query)
+        data, is_err = call_vigil_api("GET", f"/mcp/brief?{encoded}")
         return tool_result(data, is_error=is_err)
 
     if name == "vigil_status":
-        data, is_err = call_vigil_api("GET", "/api/v1/status")
+        data, is_err = call_vigil_api("GET", "/api/health")
         return tool_result(data, is_error=is_err)
 
     if name == "vigil_verify":
-        payload = {}
-        if "bundle_path" in args and args["bundle_path"] is not None:
-            if not isinstance(args["bundle_path"], str):
+        repo_root = args.get("repo_root")
+        if repo_root is None:
+            outcome_keys = [
+                key for key in ("invocation_id", "target_paths", "since_ts", "until_ts")
+                if args.get(key) is not None
+            ]
+            if outcome_keys:
                 return tool_result(
-                    {"error": "Invalid argument: bundle_path must be a string"},
+                    {
+                        "error": (
+                            "Missing required argument: repo_root is required when passing "
+                            + ", ".join(outcome_keys)
+                        )
+                    },
                     is_error=True,
                 )
-            payload["bundle_path"] = args["bundle_path"]
-        data, is_err = call_vigil_api("POST", "/api/v1/verify", payload)
+            data, is_err = call_vigil_api("GET", "/api/evidence/chain/verify")
+            return tool_result(data, is_error=is_err)
+
+        if not isinstance(repo_root, str) or not repo_root.strip():
+            return tool_result(
+                {"error": "Invalid argument: repo_root must be a non-empty string"},
+                is_error=True,
+            )
+        payload = {"repo_root": repo_root}
+        if "invocation_id" in args and args["invocation_id"] is not None:
+            if not isinstance(args["invocation_id"], str):
+                return tool_result(
+                    {"error": "Invalid argument: invocation_id must be a string"},
+                    is_error=True,
+                )
+            payload["invocation_id"] = args["invocation_id"]
+        if "target_paths" in args and args["target_paths"] is not None:
+            if not isinstance(args["target_paths"], list) or not all(
+                isinstance(item, str) for item in args["target_paths"]
+            ):
+                return tool_result(
+                    {"error": "Invalid argument: target_paths must be an array of strings"},
+                    is_error=True,
+                )
+            payload["target_paths"] = args["target_paths"]
+        for ts_key in ("since_ts", "until_ts"):
+            if ts_key in args and args[ts_key] is not None:
+                if not _is_number(args[ts_key]):
+                    return tool_result(
+                        {"error": f"Invalid argument: {ts_key} must be a number"},
+                        is_error=True,
+                    )
+                payload[ts_key] = args[ts_key]
+
+        data, is_err = call_vigil_api("POST", "/mcp/verify-outcome", payload)
         return tool_result(data, is_error=is_err)
 
     return None

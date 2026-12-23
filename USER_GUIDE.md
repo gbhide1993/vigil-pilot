@@ -1,4 +1,4 @@
-﻿# Vigil Easy User Guide (How It Works Day-to-Day)
+# Vigil Easy User Guide (How It Works Day-to-Day)
 
 Once you complete the 2-minute setup in **[PILOT_QUICKSTART.md](./PILOT_QUICKSTART.md)**, you do not need to learn any new commands or change how you code. Vigil works silently in the background.
 
@@ -9,17 +9,17 @@ Once you complete the 2-minute setup in **[PILOT_QUICKSTART.md](./PILOT_QUICKSTA
 Whenever your agent (**Claude Code, Antigravity, Cursor, or Windsurf**) starts a task or checks workspace context via MCP, Vigil hands it a compact `<vigil_brief>` like this:
 
     <vigil_brief>
-    EXT_EDITS: src/auth/session.py (modified 4m ago outside this agent session)
-    FAILED_CMDS: pytest tests/test_auth.py -> exit 1 (2m ago)
-    THRASH: src/api/routes.py edited 4x in 25m without a passing test run
-    CO_CHANGES: tests/test_session.py (co-edited in 80% of recent commits)
+    OBSERVED:
+    EXT_EDITS: src/auth/session.py (human, 4m, conf=low)
+    FAILED_CMDS: pytest tests/test_auth.py (exit=1, cursor, 2m)
+    HEURISTIC_WARNINGS (unverified):
+    edit_thrash: src/api/routes.py (4 edits/30m)
     </vigil_brief>
 
 ### What Each Line Means in Plain English
 * **`EXT_EDITS` (Stale-File Protection):** Someone or something outside the current agent session (your manual save in VS Code, a second terminal, or `git pull`) changed this file. Your agent reads the fresh file instead of overwriting your work.
 * **`FAILED_CMDS` (Broken-Build Memory):** A test, build, or linter command recently failed on your machine. Your agent sees the exact failing command so it does not repeat a broken approach—and Vigil automatically clears this warning the moment that command exits `0`.
-* **`THRASH` (Loop Detector):** A file has been rewritten 3+ times without a green build/test pass. This nudges the agent to step back and inspect the root cause instead of spinning in circles.
-* **`CO_CHANGES` (Paired-File Hints):** Seeded from your last 50 git commits on Day 1—reminds your agent which test or config files usually need updating alongside the file it is editing.
+* **`HEURISTIC_WARNINGS (unverified)` / `edit_thrash` (Loop Detector):** A file has been rewritten 3+ times without a green build/test pass. This nudges the agent to step back and inspect the root cause instead of spinning in circles.
 
 ---
 

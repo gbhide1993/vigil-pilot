@@ -1,16 +1,20 @@
-﻿param(
-    [string]$SandboxPath = "C:\Users\Public\agent-sandbox-demo"
+param(
+    [string]$SandboxPath = (Join-Path $env:TEMP "vigil-sandbox-demo"),
+    [switch]$Cleanup
 )
 
 # Zero-Risk 90-Second Vigil Sandbox Demo
-# Runs only on $SandboxPath (never touches your real repos or MCP configs).
+# Runs strictly in standard user space (no admin elevation required) on a throwaway
+# folder with zero secrets. Never touches your real repos or MCP configs.
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "`n[1/5] Preparing isolated demo files in $SandboxPath ..." -ForegroundColor Cyan
+Write-Host "`n[1/5] Preparing isolated throwaway folder in $SandboxPath (standard user space, zero secrets) ..." -ForegroundColor Cyan
 if (-not (Test-Path $SandboxPath)) {
-    New-Item -ItemType Directory -Path $SandboxPath | Out-Null
-    git -C $SandboxPath init -q | Out-Null
+    New-Item -ItemType Directory -Path $SandboxPath -Force | Out-Null
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        git -C $SandboxPath init -q | Out-Null
+    }
 }
 
 $authFile = Join-Path $SandboxPath "sandbox_auth.py"
@@ -23,11 +27,13 @@ def verify_token(token: str) -> bool:
 "@ | Set-Content -Encoding UTF8 $authFile
 
 @"
+import time
 import unittest
 from sandbox_auth import verify_token
 
 class TestAuth(unittest.TestCase):
     def test_rejects_expired(self):
+        time.sleep(2)
         self.assertFalse(verify_token("expired_123"))
 
 if __name__ == "__main__":
@@ -36,15 +42,16 @@ if __name__ == "__main__":
 
 # Check Vigil backend is running on 127.0.0.1:7422
 try {
-    Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/health" -TimeoutSec 2 | Out-Null
+    $health = Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/health" -TimeoutSec 2
+    Write-Host "      Connected to Vigil backend v$($health.version) on 127.0.0.1:7422" -ForegroundColor Gray
 } catch {
     Write-Host "Vigil backend is not running on 127.0.0.1:7422." -ForegroundColor Yellow
-    Write-Host "Start .\vigil-backend.exe first, then re-run this script." -ForegroundColor Yellow
+    Write-Host "Start .\vigil-backend.exe in a standard user terminal first, then re-run this script." -ForegroundColor Yellow
     exit 1
 }
 
-Write-Host "[2/5] Registering sandbox folder in Vigil scope ..." -ForegroundColor Cyan
-$scopeBody = @{ path = $SandboxPath; label = "vigil-sandbox-demo" } | ConvertTo-Json
+Write-Host "[2/5] Registering throwaway folder in Vigil scope ..." -ForegroundColor Cyan
+$scopeBody = @{ path = $SandboxPath } | ConvertTo-Json
 try {
     $scopeResp = Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/scopes" -Method Post -ContentType "application/json" -Body $scopeBody
     Write-Host "      Scoped live: $($scopeResp.path) (watching=$($scopeResp.watching))" -ForegroundColor Gray
@@ -66,7 +73,11 @@ Add-Content -Path $authFile -Value "# manual edit 2: checking clock skew"
 Start-Sleep -Milliseconds 800
 Add-Content -Path $authFile -Value "# manual edit 3: leaving uncommitted change"
 
-cmd /c "cd /d `"$SandboxPath`" && python test_sandbox_auth.py >nul 2>&1"
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    cmd /c "cd /d `"$SandboxPath`" && python test_sandbox_auth.py >nul 2>&1"
+} else {
+    cmd /c "cd /d `"$SandboxPath`" && ping -n 3 127.0.0.1 >nul && exit 1"
+}
 Start-Sleep -Seconds 3
 
 Write-Host "[4/5] Fetching live <vigil_brief> from 127.0.0.1:7422/mcp/brief:" -ForegroundColor Green
@@ -83,5 +94,14 @@ if ($briefObj.brief) {
 Write-Host "===========================================================" -ForegroundColor Yellow
 Write-Host "Tokens: $($briefObj.token_estimate) | Clean: $($briefObj.clean)`n" -ForegroundColor Gray
 
-Write-Host "[5/5] Sandbox complete! Real projects and MCP configs were never touched." -ForegroundColor Cyan
+if ($Cleanup) {
+    try {
+        Invoke-RestMethod -Uri "http://127.0.0.1:7422/api/scope" -Method Delete -ContentType "application/json" -Body $scopeBody | Out-Null
+    } catch {}
+    Remove-Item -Recurse -Force $SandboxPath -ErrorAction SilentlyContinue
+    Write-Host "[5/5] Sandbox complete and throwaway folder cleaned up! Real projects and MCP configs were never touched." -ForegroundColor Cyan
+} else {
+    Write-Host "[5/5] Sandbox complete! Real projects and MCP configs were never touched." -ForegroundColor Cyan
+    Write-Host "      Re-run with -Cleanup to unscope and delete $SandboxPath." -ForegroundColor Gray
+}
 

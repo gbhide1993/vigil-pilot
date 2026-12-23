@@ -4,8 +4,8 @@
 
 Vigil runs locally on Windows (`127.0.0.1:7422`), observes real file edits and terminal exit codes at the OS level, and hands your agent (**Claude Code, Antigravity, Cursor, Windsurf, or VS Code**) a compact `<200`-token `<vigil_brief>` before it edits.
 
-* **100% Local-First:** Telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. Zero project source code or `.env` values leave your machine.
-* **Standalone Binary + Optional Python Stdio Bridge:** Run the Windows binary + VS Code extension directly, or connect stdio-only MCP clients via the zero-dependency Python 3 bridge ([`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py)).
+* **100% Local-First & Standard User Space:** Runs as a normal unprivileged user process (**no Administrator elevation required**). Telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. Zero project source code or `.env` values leave your machine.
+* **Current Release (`v0.2.35`):** Includes **`vigil-backend.exe` (`0.9.5`)** and **`vigil-ai-monitor-0.2.35.vsix` (`v0.2.35`)**, plus an optional zero-dependency Python 3 stdio bridge ([`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py)).
 
 ---
 
@@ -23,20 +23,39 @@ git log --since="7 days ago" --name-only --pretty=format:"" |
   Select-Object -First 8 @{N="Edits_7d";E={$_.Count}}, @{N="File";E={$_.Name}}
 ```
 
-### Option 2: 90-Second Isolated Sandbox Demo (Never Touches Your Real Code or Configs)
-Download `vigil-backend.exe` from [Releases](https://github.com/gbhide1993/vigil-pilot/releases/latest), start it in one terminal, and run [`try-vigil-sandbox.ps1`](./try-vigil-sandbox.ps1) in a second terminal:
+### Option 2: 90-Second Isolated Sandbox Demo (Standard User Space, Throwaway Folder, Zero Secrets)
+1. **Download & verify `vigil-backend.exe` (`0.9.5`)** from [Release `v0.2.35`](https://github.com/gbhide1993/vigil-pilot/releases/latest) (along with `vigil-backend.exe.sha256`):
 
 ```powershell
-.\try-vigil-sandbox.ps1
+Get-FileHash .\vigil-backend.exe -Algorithm SHA256
 ```
 
-This creates a throwaway folder at `C:\Users\Public\agent-sandbox-demo`, simulates 3 external edits plus a failing test run, and prints the live `<vigil_brief>` right in your terminal without touching your real repos or MCP configs.
+Verify the hash matches the `vigil-backend.exe.sha256` file from the release (`3ca29db49d538743c83935dad6328a2e912325f4e9f0e471022df2f89a9c85eb`).
+
+2. **Start the backend in Terminal 1** (normal PowerShell window, **no admin elevation**):
+
+```powershell
+.\vigil-backend.exe
+```
+
+3. **Run the single-command sandbox script in Terminal 2** (inside your cloned `vigil-pilot` folder):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\try-vigil-sandbox.ps1
+```
+
+This creates a throwaway folder at `$env:TEMP\vigil-sandbox-demo` with dummy files and zero secrets, simulates 3 external edits plus a failing test run, and prints the live `<vigil_brief>` right in your terminal without touching your real repos or MCP configs. Pass `-Cleanup` to unscope and delete the throwaway folder automatically when done.
 
 ---
 
 ## MCP Stdio Bridge (vigil_mcp_bridge.py)
 
-For MCP clients that require a stdio command rather than HTTP, [`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py) provides a zero-dependency Python 3 stdio JSON-RPC 2.0 bridge (`2024-11-05`) exposing `vigil_brief`, `vigil_status`, and `vigil_verify` against the local Vigil HTTP service (`VIGIL_URL`).
+For MCP clients that require a stdio command rather than HTTP, [`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py) provides a zero-dependency Python 3 stdio JSON-RPC 2.0 bridge (`2024-11-05`) exposing:
+- `vigil_brief` -> `GET /mcp/brief` (`repo_root`, optional `session_id`, `record`)
+- `vigil_status` -> `GET /api/health`
+- `vigil_verify` -> `POST /mcp/verify-outcome` (when `repo_root` is provided) or `GET /api/evidence/chain/verify` (when omitted)
+
+against the local Vigil HTTP service (`VIGIL_URL`, default `http://127.0.0.1:7422`).
 
 ```json
 {
@@ -55,6 +74,6 @@ For MCP clients that require a stdio command rather than HTTP, [`vigil_mcp_bridg
 ---
 
 ## Ready for the 3-Day Pilot?
-1. **[2-Minute Setup (`PILOT_QUICKSTART.md`)](./PILOT_QUICKSTART.md):** Download `v0.1.0-pilot`, run `.\vigil-backend.exe --onboard`, and scope one repo.
+1. **[2-Minute Setup (`PILOT_QUICKSTART.md`)](./PILOT_QUICKSTART.md):** Download `v0.2.35` (`0.9.5` backend), verify SHA256, run `.\vigil-backend.exe --onboard` in standard user space, and scope one repo.
 2. **[Easy User Guide (`USER_GUIDE.md`)](./USER_GUIDE.md):** See what `EXT_EDITS`, `FAILED_CMDS`, `THRASH`, and `CO_CHANGES` look like day-to-day.
-3. **[Download Binaries (`v0.1.0-pilot`)](https://github.com/gbhide1993/vigil-pilot/releases/latest):** Grab `vigil-backend.exe` and `vigil-ai-monitor-0.2.29.vsix`.
+3. **[Download Binaries (`v0.2.35`)](https://github.com/gbhide1993/vigil-pilot/releases/latest):** Grab `vigil-backend.exe` (`0.9.5`), `vigil-backend.exe.sha256`, and `vigil-ai-monitor-0.2.35.vsix` (`v0.2.35`).
