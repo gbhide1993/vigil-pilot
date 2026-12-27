@@ -50,7 +50,7 @@ This creates a throwaway folder at `$env:TEMP\vigil-sandbox-demo` with dummy fil
 
 ## MCP Stdio Bridge (vigil_mcp_bridge.py)
 
-For MCP clients that require a stdio command rather than HTTP, [`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py) provides a zero-dependency Python 3 stdio JSON-RPC 2.0 bridge (`2024-11-05`) exposing:
+For MCP clients that require a stdio command rather than HTTP, [`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py) provides a zero-dependency Python 3 stdio JSON-RPC 2.0 bridge (`2024-11-05`) that forwards `tools/list` and `tools/call` to `http://127.0.0.1:7422/mcp` (exposing all Vigil MCP tools including `vigil_get_roi_analytics`, `vigil_get_thrash_hotspots`, `vigil_get_timeline`, `get_session_brief`, `get_prior_attempts`, and `vigil_verify_outcome`), while keeping legacy shortcuts:
 - `vigil_brief` -> `GET /mcp/brief` (`repo_root`, optional `session_id`, `record`)
 - `vigil_status` -> `GET /api/health`
 - `vigil_verify` -> `POST /mcp/verify-outcome` (when `repo_root` is provided) or `GET /api/evidence/chain/verify` (when omitted)
@@ -70,6 +70,23 @@ against the local Vigil HTTP service (`VIGIL_URL`, default `http://127.0.0.1:742
   }
 }
 ```
+
+---
+
+## 5 Copy-Paste Analysis Prompts for Your AI Agent
+
+Ask any connected MCP client (**Claude Desktop, Claude Code, Antigravity, Cursor, or Windsurf**) any of these prompts directly:
+
+1. **Weekly/Monthly ROI & Rework Summary** (`vigil_get_roi_analytics`):
+   > "Call `vigil_get_roi_analytics` for this repo and summarize estimated hours, tokens, and USD saved, external edits caught, failed command loops, and agent failure rates."
+2. **Fragile-Module & Thrash Hotspot Audit** (`vigil_get_thrash_hotspots`):
+   > "Call `vigil_get_thrash_hotspots` for this repo, list the most thrashed files with co-changed files and top failing commands, and recommend where to add tests or refactor."
+3. **Daily Standup / Incident Timeline** (`vigil_get_timeline`):
+   > "Call `vigil_get_timeline` for the last 24 hours and generate a concise standup summary of file edits, failing runs, and recoveries in chronological order."
+4. **Pre-PR Independent Verification** (`vigil_verify_outcome` / `get_session_brief`):
+   > "Before I open a PR, call `get_session_brief` and `vigil_verify_outcome` for this repo to confirm there are no unresolved command failures, stale external edits, or watcher coverage gaps."
+5. **Root-Cause History Before Editing a Tricky File** (`get_prior_attempts`):
+   > "Before modifying `<path/to/file>`, call `get_prior_attempts` on it to check recent edit-thrash signals and correlated failing commands so we do not repeat a failed fix."
 
 ---
 

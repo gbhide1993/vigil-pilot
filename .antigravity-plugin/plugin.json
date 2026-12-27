@@ -7,7 +7,9 @@
     "suggestedPrompts":  [
                              "Check the Vigil session brief before editing files",
                              "Check prior attempts and failed commands on this file",
-                             "Check file freshness and coverage gaps in this repo"
+                             "Check file freshness and coverage gaps in this repo",
+                             "Analyze my Vigil ROI, rework savings, and agent failure rates",
+                             "Find the top fragile files and edit-thrash hotspots in this repo"
                          ],
     "logo":  "assets/logo.png",
     "author":  {
