@@ -1,11 +1,22 @@
 # Vigil: Operational Memory for AI Coding Agents (Windows Pilot)
 
+<p align="center">
+  <img
+    src="https://getvvault.com/assets/nvidia-inception-badge.png"
+    alt="Member of the NVIDIA Inception program"
+    height="44"
+    style="background:#ffffff; padding:6px 10px; border-radius:6px;"
+  />
+</p>
+
 **Stop your coding agent from repeating failed fixes, overwriting uncommitted edits, or thrashing on the same file.**
 
 Vigil runs locally on Windows (`127.0.0.1:7422`), observes real file edits and terminal exit codes at the OS level, and hands your agent (**Claude Code, Antigravity, Cursor, Windsurf, or VS Code**) a compact `<200`-token `<vigil_brief>` before it edits.
 
 * **100% Local-First & Standard User Space:** Runs as a normal unprivileged user process (**no Administrator elevation required**). Telemetry stays in `%LOCALAPPDATA%\V-LAW\vlaw.db`. Zero project source code or `.env` values leave your machine.
 * **Current Release (`v0.2.35`):** Includes **`vigil-backend.exe` (`0.9.5`)** and **`vigil-ai-monitor-0.2.35.vsix` (`v0.2.35`)**, plus an optional zero-dependency Python 3 stdio bridge ([`vigil_mcp_bridge.py`](./vigil_mcp_bridge.py)).
+
+Vvault Technologies is a member of the NVIDIA Inception program.
 
 ---
 
